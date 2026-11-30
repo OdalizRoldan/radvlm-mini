@@ -1,0 +1,4 @@
+{
+  "all": {"n": 366, "rouge_l": 0.11876908492681226, "finding_f1": 0.04219409282700422, "finding_fp_per_report": 0.8415300546448088},
+  "_meta": {"model": "Qwen/Qwen2.5-VL-3B-Instruct", "split": "test", "task": "report", "seconds": 105.8, "samples_per_second": 3.46, "gpu": "1x L40S", "attn": "sdpa"}
+}

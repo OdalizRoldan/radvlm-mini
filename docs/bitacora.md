@@ -66,3 +66,35 @@ Una entrada por día. Anotar lo que salió mal y cómo se resolvió: es lo más 
 - Un modelo chico sin entrenar tiene un sesgo fuerte hacia "no" y hacia informes "normales". En radiología ese sesgo es peligroso: produce falsos negativos.
 
 **Siguiente:** línea base real con Qwen2.5-VL-3B en GPU rentada.
+
+## Día 2, 2026-11-30 (parte 2: línea base en GPU)
+**Qué hice:** renté 1 L40S (46 GB) en Higgsfield, cloné el repo en `/workspace` (disco persistente), instalé dependencias, preparé los datos desde cero con `prepare_data.py` y evalué `Qwen2.5-VL-3B-Instruct` sin entrenar en todo el test de VQA y de informes. Taxonomía de fallas sobre las predicciones.
+
+**Números:**
+| | valor |
+|---|---|
+| Tiempo de máquina | 31 min, **37 créditos** (71 créditos/h) |
+| VQA, 1512 preguntas | 146 s, 10,3 ejemplos/s, batch 32, ~15 GB de VRAM |
+| Informes, 366 | 106 s, 3,5 informes/s |
+| VQA cerradas | **72,9%** |
+| VQA abiertas | 24,1% exacta, 36,8% de recall de tokens |
+| VQA sin las 52 filtradas | 44,3% global (vs 45,6% con ellas) |
+| Informes | ROUGE-L 0,119, F1 de hallazgos 0,04, **0,84 hallazgos falsos por informe** |
+
+Por fuente: VQA-RAD 48,8%, SLAKE 44,3%. Por modalidad: rayos X 46,8%, CT 43,9%, MRI 41,2%.
+
+**Qué muestran los errores:**
+- **Sesgo hacia "sí"** en cerradas: 100 veces dijo "sí" cuando era "no", y 55 al revés. Es el sesgo contrario al de SmolVLM (que decía "no"). Un modelo general tiende a confirmar lo que se le pregunta: "¿hay derrame?" → "sí".
+- **Abiertas: el formato castiga.** El modelo responde con frases (4,2 palabras de promedio contra 1,8 de la referencia): "Left side" en vez de "left", "The kidneys are not visible in this image" en vez de "not seen here". La exactitud del 24% subestima lo que sabe; el SFT debería corregir el formato casi gratis, y hay que separar esa mejora de la mejora real.
+- **Informes: plantilla inventada.** Escribe 146 palabras contra 33 de la referencia, en markdown con "Patient Name: [Patient Name]", y muchos se cortan a los 256 tokens. Taxonomía: 207 informes con hallazgos inventados (HAL), 111 con omisiones (OMI), 73 con error de lateralidad (LAT). El ROUGE-L bajo es en parte por longitud, pero 0,84 hallazgos falsos por informe es un problema clínico real.
+
+**Qué falló y cómo lo resolví:**
+- **flash-attn no compiló** (torch 2.13 + CUDA 13 en la imagen, sin wheel precompilado). Evalué con `--attn sdpa`. Para el Día 3 hay que resolverlo, porque la oferta pide FlashAttention: probar un wheel precompilado que coincida con torch/CUDA o fijar una versión de torch con wheel disponible.
+- **La preparación de Open-i en el servidor fue lenta** (unas 200 imágenes por minuto escribiendo en el disco de red). Para no pagar GPU ociosa, preparé solo VQA en `/tmp` en paralelo y corrí esa evaluación mientras Open-i seguía. Lección: en máquinas que se cobran por segundo, paralelizar la preparación de datos con la evaluación.
+- **Bucle infinito propio:** el script que esperaba con `pgrep -f prepare_data.py` se encontraba a sí mismo (su propio comando contenía ese texto). Lo cancelé y lancé la evaluación a mano. Lección: esperar por PID (`wait $pid`), no por nombre.
+- **Splits de informes distintos a los locales:** en el servidor quedaron 2933/366/366 y localmente 2934/366/365, porque localmente limpié XXXX sobre los jsonl ya divididos y en el servidor la limpieza ocurre antes de dividir. **Los splits canónicos son los que genera `prepare_data.py` desde cero** (los del servidor); hay que regenerar los datos locales antes de comparar.
+- Aviso de transformers: pasar `max_pixels` al procesador está deprecado (se elimina en v5.23). Hoy funciona; migrar a `size={"longest_edge": ...}` más adelante.
+
+**Dónde quedaron los archivos:** las predicciones completas y los CSV de revisión están en `/workspace/radvlm-mini/results/base/` del disco persistente de Higgsfield (no en git por tamaño). En el repo están las métricas y las tablas de fallas. Los datos preparados también quedan en `/workspace`, así el Día 3 no repite la descarga.
+
+**Siguiente:** Día 3, SFT completo con FSDP. Antes: resolver flash-attn y decidir el proveedor multi GPU.

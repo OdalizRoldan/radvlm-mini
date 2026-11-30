@@ -63,7 +63,7 @@ python src/eval/evaluate.py --model checkpoints/sft --split test --tag sft
 
 | Model | VQA closed acc | VQA open recall | Report metrics | Notes |
 |---|---|---|---|---|
-| Base | TBD | TBD | TBD | |
+| Base (Qwen2.5-VL-3B) | 72.9% | 36.8% (exact 24.1%) | ROUGE-L 0.119, finding F1 0.04, 0.84 false findings per report | 1x L40S, 10.3 VQA samples/s |
 | SFT | TBD | TBD | TBD | |
 | SFT + GRPO | TBD | TBD | TBD | |
 

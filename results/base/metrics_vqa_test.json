@@ -1,0 +1,12 @@
+{
+  "all": {"n": 1512, "accuracy": 0.45634920634920634, "open_recall": 0.38649779518984817},
+  "all_without_leaked": {"n": 1460, "accuracy": 0.44315068493150683, "open_recall": 0.38494302897743515},
+  "modality=CT": {"n": 472, "accuracy": 0.4385593220338983, "open_recall": 0.44266150516150515},
+  "modality=MRI": {"n": 228, "accuracy": 0.41228070175438597, "open_recall": 0.3886021505376344},
+  "modality=X-Ray": {"n": 361, "accuracy": 0.46814404432132967, "open_recall": 0.36264150943396223},
+  "source=slake": {"n": 1061, "accuracy": 0.4429783223374175, "open_recall": 0.40075711587751245},
+  "source=vqa-rad": {"n": 451, "accuracy": 0.4878048780487805, "open_recall": 0.33616239316239316},
+  "type=closed": {"n": 667, "accuracy": 0.7286356821589205, "open_recall": 0.639344262295082},
+  "type=open": {"n": 845, "accuracy": 0.24142011834319527, "open_recall": 0.3682449733041449},
+  "_meta": {"model": "Qwen/Qwen2.5-VL-3B-Instruct", "split": "test", "task": "vqa", "seconds": 146.5, "samples_per_second": 10.32, "gpu": "1x L40S", "attn": "sdpa"}
+}
