@@ -21,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import DATA_DIR, ROOT, image_path, read_jsonl, user_message  # noqa: E402
+from eval.evaluate import image_budget  # noqa: E402
 
 
 def build_dataset(files: list[Path], data_dir: Path, max_samples: int | None):
@@ -53,6 +54,7 @@ def main() -> None:
     ap.add_argument("--grad-accum", type=int, default=4)
     ap.add_argument("--max-samples", type=int)
     ap.add_argument("--attn", default="flash_attention_2", help="flash_attention_2 or sdpa")
+    ap.add_argument("--max-pixels", type=int, default=512 * 28 * 28, help="visual token budget per image (Qwen)")
     ap.add_argument("--gradient-checkpointing", action="store_true")
     ap.add_argument("--freeze-vision", action="store_true", help="train only the language side")
     ap.add_argument("--report-to", default="wandb")
@@ -67,7 +69,7 @@ def main() -> None:
     val = build_dataset([args.data_dir / f"{t}_val.jsonl" for t in args.tasks], args.data_dir,
                         min(args.max_samples or 500, 500))
 
-    processor = AutoProcessor.from_pretrained(args.model)
+    processor = AutoProcessor.from_pretrained(args.model, **image_budget(args.model, args.max_pixels))
     model = AutoModelForImageTextToText.from_pretrained(
         args.model, dtype=torch.bfloat16, attn_implementation=args.attn
     )

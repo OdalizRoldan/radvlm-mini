@@ -14,6 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common import DATA_DIR, ROOT, image_path, read_jsonl, user_message  # noqa: E402
+from eval.evaluate import image_budget  # noqa: E402
 from train.rewards import REWARDS  # noqa: E402
 
 
@@ -44,6 +45,7 @@ def main() -> None:
     ap.add_argument("--max-samples", type=int)
     ap.add_argument("--beta", type=float, default=0.0, help="KL coefficient; 0 skips the reference model")
     ap.add_argument("--attn", default="flash_attention_2")
+    ap.add_argument("--max-pixels", type=int, default=512 * 28 * 28, help="visual token budget per image (Qwen)")
     ap.add_argument("--report-to", default="wandb")
     ap.add_argument("--run-name", default="grpo")
     args = ap.parse_args()
@@ -53,7 +55,7 @@ def main() -> None:
     from trl import GRPOConfig, GRPOTrainer
 
     train = build_dataset(args.data_dir / "vqa_train.jsonl", args.data_dir, args.max_samples)
-    processor = AutoProcessor.from_pretrained(args.model)
+    processor = AutoProcessor.from_pretrained(args.model, **image_budget(args.model, args.max_pixels))
     processor.tokenizer.padding_side = "left"
     model = AutoModelForImageTextToText.from_pretrained(
         args.model, dtype=torch.bfloat16, attn_implementation=args.attn
