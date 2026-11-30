@@ -1,0 +1,33 @@
+{
+  "all": {
+    "n": 40,
+    "accuracy": 0.35,
+    "open_recall": 0.28888888888888886
+  },
+  "all_without_leaked": {
+    "n": 34,
+    "accuracy": 0.3235294117647059,
+    "open_recall": 0.2380952380952381
+  },
+  "source=vqa-rad": {
+    "n": 40,
+    "accuracy": 0.35,
+    "open_recall": 0.28888888888888886
+  },
+  "type=closed": {
+    "n": 25,
+    "accuracy": 0.48
+  },
+  "type=open": {
+    "n": 15,
+    "accuracy": 0.13333333333333333,
+    "open_recall": 0.28888888888888886
+  },
+  "_meta": {
+    "model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+    "split": "test",
+    "task": "vqa",
+    "seconds": 33.6,
+    "samples_per_second": 1.19
+  }
+}

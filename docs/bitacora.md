@@ -43,3 +43,26 @@ Una entrada por día. Anotar lo que salió mal y cómo se resolvió: es lo más 
 - Un DICOM no es una imagen: hay que pasar a unidades Hounsfield y elegir ventana. La misma rebanada de CT con ventana de pulmón muestra vasos que con ventana de tejido blando no se ven.
 
 **Mañana:** evaluar el modelo base en una GPU (Día 2).
+
+## Día 2, 2026-11-30 (parte 1: local)
+**Qué hice:**
+- Limpieza de `XXXX` en Open-i: elimino las oraciones con el token (11% de las oraciones) y recupero el único caso inequívoco, `x-XXXX` como `x-ray`. El texto original queda en `answer_raw`. Se descartó 1 informe de test que quedó vacío (365 en test).
+- Prueba de punta a punta del pipeline de evaluación en la GPU local (GTX 1650, 4 GB, fp16) con `SmolVLM-256M-Instruct`, 40 preguntas de test y 8 informes.
+
+**Números (prueba de humo, no son la línea base):**
+| | sin límite de imagen | con límite de imagen |
+|---|---|---|
+| Tiempo, 40 preguntas | 545 s | 34 s |
+| Ejemplos por segundo | 0,07 | 1,19 |
+
+- SmolVLM-256M: 40% en preguntas cerradas (25), por debajo del azar. Informes: ROUGE-L 0,08 y F1 de hallazgos 0. Ejemplo de informe generado: "The X-ray shows a relatively healthy chest with no signs of any abnormalities." Genérico, sin estructura FINDINGS/IMPRESSION.
+- Taxonomía: 26 errores de 40; 13 son sí/no invertido, casi siempre respondiendo "no" cuando era "sí".
+
+**Qué falló y cómo lo resolví:**
+- **Evaluación 16 veces más lenta de lo esperado.** SmolVLM divide cada imagen de 1024 px en hasta 17 recortes; con batch 8 la VRAM se llenó (3,9/4 GB) y Windows desbordó a memoria compartida. Solución: `image_budget()` en `evaluate.py` (una sola vista en SmolVLM, `max_pixels` en Qwen, por defecto unos 512 tokens visuales por imagen). Lección: **el costo de un VLM lo dominan los tokens visuales**, no los parámetros.
+- La GTX 1650 no tiene bf16 eficiente: agregué `--dtype float16`.
+
+**Qué aprendí:**
+- Un modelo chico sin entrenar tiene un sesgo fuerte hacia "no" y hacia informes "normales". En radiología ese sesgo es peligroso: produce falsos negativos.
+
+**Siguiente:** línea base real con Qwen2.5-VL-3B en GPU rentada.

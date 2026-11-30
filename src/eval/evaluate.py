@@ -104,6 +104,16 @@ def aggregate(rows: list[dict]) -> dict:
     return out
 
 
+def image_budget(model_name: str, max_pixels: int) -> dict:
+    """Processor kwargs that cap visual tokens per image (the main cost driver)."""
+    name = model_name.lower()
+    if "qwen" in name:
+        return {"max_pixels": max_pixels}
+    if "smolvlm" in name or "idefics" in name:
+        return {"do_image_splitting": False}  # one global view instead of up to 17 crops
+    return {}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
@@ -114,6 +124,9 @@ def main() -> None:
     ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--max-samples", type=int)
     ap.add_argument("--attn", default="sdpa", help="sdpa or flash_attention_2")
+    ap.add_argument("--dtype", default="bfloat16", help="bfloat16, or float16 on GPUs without bf16 (e.g. GTX 1650)")
+    ap.add_argument("--max-pixels", type=int, default=512 * 28 * 28,
+                    help="Qwen: pixel budget per image (512*28*28 is about 512 visual tokens)")
     args = ap.parse_args()
 
     import torch
@@ -124,10 +137,10 @@ def main() -> None:
     if args.max_samples:
         rows = rows[: args.max_samples]
 
-    processor = AutoProcessor.from_pretrained(args.model)
+    processor = AutoProcessor.from_pretrained(args.model, **image_budget(args.model, args.max_pixels))
     processor.tokenizer.padding_side = "left"
     model = AutoModelForImageTextToText.from_pretrained(
-        args.model, dtype=torch.bfloat16, attn_implementation=args.attn, device_map="auto"
+        args.model, dtype=getattr(torch, args.dtype), attn_implementation=args.attn, device_map="auto"
     ).eval()
     max_new = 32 if args.task == "vqa" else 256
 

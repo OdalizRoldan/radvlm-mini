@@ -1,0 +1,39 @@
+{
+  "all": {
+    "n": 8,
+    "rouge_l": 0.07743833118833118,
+    "finding_f1": 0.0,
+    "finding_fp_per_report": 0.0
+  },
+  "all_without_leaked": {
+    "n": 8,
+    "rouge_l": 0.07743833118833118,
+    "finding_f1": 0.0,
+    "finding_fp_per_report": 0.0
+  },
+  "modality=X-Ray": {
+    "n": 8,
+    "rouge_l": 0.07743833118833118,
+    "finding_f1": 0.0,
+    "finding_fp_per_report": 0.0
+  },
+  "source=open-i": {
+    "n": 8,
+    "rouge_l": 0.07743833118833118,
+    "finding_f1": 0.0,
+    "finding_fp_per_report": 0.0
+  },
+  "type=report": {
+    "n": 8,
+    "rouge_l": 0.07743833118833118,
+    "finding_f1": 0.0,
+    "finding_fp_per_report": 0.0
+  },
+  "_meta": {
+    "model": "HuggingFaceTB/SmolVLM-256M-Instruct",
+    "split": "test",
+    "task": "report",
+    "seconds": 14.3,
+    "samples_per_second": 0.56
+  }
+}

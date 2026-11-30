@@ -20,6 +20,7 @@ import argparse
 import io
 import json
 import random
+import re
 import sys
 import zipfile
 from collections import Counter
@@ -36,6 +37,26 @@ def save_image(img, path: Path) -> None:
     img = img.convert("RGB")
     img.thumbnail((MAX_SIDE, MAX_SIDE))
     img.save(path)
+
+
+def clean_section(text: str | None) -> str:
+    """Drop sentences with the de-identification token XXXX.
+
+    Guessing the hidden word would teach the model facts the report never
+    stated, so we remove the sentence instead (about 11% of sentences).
+    """
+    text = re.sub(r"\bx-XXXX", "x-ray", text or "", flags=re.I)  # the only unambiguous case
+    sentences = re.split(r"(?<=[.!?])\s+", text.strip())
+    return " ".join(s for s in sentences if s and "XXXX" not in s)
+
+
+def build_report(findings: str, impression: str) -> str:
+    parts = []
+    if findings:
+        parts.append(f"FINDINGS: {findings}")
+    if impression:
+        parts.append(f"IMPRESSION: {impression}")
+    return "\n".join(parts)
 
 
 def split_ids(ids: list, val_frac: float, test_frac: float = 0.0) -> dict:
@@ -128,8 +149,8 @@ def prepare_open_i(out: Path) -> list[dict]:
     img_dir.mkdir(parents=True, exist_ok=True)
     rows = []
     for ex in ds:
-        findings = (ex.get("findings") or "").strip()
-        impression = (ex.get("impression") or "").strip()
+        raw = build_report((ex.get("findings") or "").strip(), (ex.get("impression") or "").strip())
+        findings, impression = clean_section(ex.get("findings")), clean_section(ex.get("impression"))
         if not ex.get("img_frontal") or not (findings or impression):
             continue
         name = f"{ex['uid']}.png"
@@ -140,7 +161,8 @@ def prepare_open_i(out: Path) -> list[dict]:
             "task": "report",
             "image": f"images/openi/{name}",
             "question": None,
-            "answer": f"FINDINGS: {findings}\nIMPRESSION: {impression}".strip(),
+            "answer": build_report(findings, impression),
+            "answer_raw": raw,
             "answer_type": "report",
             "modality": "X-Ray",
             "organ": "Chest",
