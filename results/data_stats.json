@@ -1,0 +1,26 @@
+{
+  "by_source_split": {
+    "vqa-rad/train": 1609,
+    "vqa-rad/val": 184,
+    "vqa-rad/test": 451,
+    "slake/train": 4919,
+    "slake/val": 1053,
+    "slake/test": 1061,
+    "open-i/test": 366,
+    "open-i/train": 2934,
+    "open-i/val": 366
+  },
+  "by_answer_type": {
+    "vqa/closed": 3972,
+    "vqa/open": 5305,
+    "report/report": 3666
+  },
+  "by_modality": {
+    "None": 2244,
+    "MRI": 1590,
+    "CT": 3321,
+    "X-Ray": 5788
+  },
+  "vqa_rad_test_rows": 451,
+  "vqa_rad_test_qa_also_in_train": 52
+}

@@ -1,0 +1,11 @@
+# flash-attn is installed separately on the GPU machine (scripts/setup_gpu_pod.sh)
+torch>=2.4
+transformers>=4.57
+trl>=0.25
+accelerate>=1.2
+datasets>=3.0
+huggingface_hub>=0.26
+pillow
+numpy
+pydicom>=2.4
+wandb

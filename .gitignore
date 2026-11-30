@@ -1,0 +1,11 @@
+/data/
+/checkpoints/
+/logs/
+wandb/
+results/**/predictions_*.jsonl
+results/*.png
+__pycache__/
+*.pyc
+.venv/
+.env
+docs/private/

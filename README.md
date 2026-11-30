@@ -1,0 +1,74 @@
+# RadVLM mini
+
+A one week project: full fine tuning and post training of a small vision language model (VLM) for radiology, with distributed training and a clinical failure mode analysis.
+
+> **Not for clinical use.** This is a research and learning project trained on small public datasets.
+
+## Goal
+
+Show, end to end and in public, the work a radiology foundation model team does every day:
+
+1. Curate and unify public radiology datasets (VQA and report generation).
+2. Measure a baseline VLM before touching it.
+3. **Full supervised fine tuning** (no LoRA) with **FSDP**, **bf16 mixed precision**, **activation checkpointing** and **FlashAttention 2** on multiple GPUs.
+4. **Post training with GRPO** using verifiable rewards on closed questions.
+5. Study **clinical failure modes** (laterality, hallucinated findings, negation, wrong modality), not only test set numbers.
+6. Handle **DICOM** input (windowing, photometric interpretation) before it reaches the model.
+
+## Data
+
+| Dataset | Task | Size | License |
+|---|---|---|---|
+| [VQA-RAD](https://huggingface.co/datasets/flaviagiammarino/vqa-rad) | VQA (CT, MRI, X-ray) | 1,793 train / 451 test | CC0 1.0 |
+| [SLAKE](https://huggingface.co/datasets/BoKelvin/SLAKE) (English only) | VQA with organ and modality labels | about 14k QA pairs (en + zh) | CC BY 4.0 |
+| [Open-i, Indiana University CXR](https://huggingface.co/datasets/ykumards/open-i) | Report generation | 3,851 studies | CC BY-ND 4.0 (check before releasing weights trained on it) |
+
+## DICOM preprocessing
+
+`src/data/dicom_utils.py` turns raw DICOM into model input: rescale to Hounsfield units, apply a clinical window, invert MONOCHROME1. Same CT slice with three windows:
+
+| Soft tissue (40/400) | Lung (-600/1500) | Bone (400/1800) |
+|---|---|---|
+| ![](docs/img/dicom_demo_soft_tissue.png) | ![](docs/img/dicom_demo_lung.png) | ![](docs/img/dicom_demo_bone.png) |
+
+## Model
+
+Default: `Qwen/Qwen2.5-VL-3B-Instruct`. Fallback for small budgets: `HuggingFaceTB/SmolVLM-Instruct`.
+
+## Repository layout
+
+```
+configs/         accelerate FSDP config
+docs/            plan, daily log, decisions, failure modes (Spanish)
+scripts/         GPU pod setup and launch scripts
+src/data/        dataset preparation and DICOM utilities
+src/eval/        evaluation and failure taxonomy
+src/train/       SFT and GRPO training
+results/         metrics and predictions (committed), checkpoints (ignored)
+```
+
+## Quickstart
+
+```bash
+pip install -r requirements.txt
+python src/data/prepare_data.py --out data/processed
+python src/data/dicom_utils.py --demo
+python src/eval/evaluate.py --model Qwen/Qwen2.5-VL-3B-Instruct --split test --tag base
+bash scripts/run_sft.sh          # multi GPU, FSDP
+bash scripts/run_grpo.sh
+python src/eval/evaluate.py --model checkpoints/sft --split test --tag sft
+```
+
+## Results
+
+| Model | VQA closed acc | VQA open recall | Report metrics | Notes |
+|---|---|---|---|---|
+| Base | TBD | TBD | TBD | |
+| SFT | TBD | TBD | TBD | |
+| SFT + GRPO | TBD | TBD | TBD | |
+
+Training curves: W&B link TBD. Weights: Hugging Face link TBD.
+
+## Clinical failure modes
+
+See [docs/modos-de-falla.md](docs/modos-de-falla.md). An English summary will be added here on day 6.
