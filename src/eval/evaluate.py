@@ -107,6 +107,9 @@ def aggregate(rows: list[dict]) -> dict:
 def image_budget(model_name: str, max_pixels: int) -> dict:
     """Processor kwargs that cap visual tokens per image (the main cost driver)."""
     name = model_name.lower()
+    config = Path(model_name) / "config.json"
+    if config.exists():  # local checkpoint, e.g. checkpoints/sft: use its model_type
+        name += " " + json.loads(config.read_text(encoding="utf-8")).get("model_type", "")
     if "qwen" in name:
         return {"max_pixels": max_pixels}
     if "smolvlm" in name or "idefics" in name:
