@@ -5,6 +5,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 nvidia-smi
+# Triton (used by the training loss kernels) compiles a small C helper at runtime:
+# it needs a C compiler and the Python headers.
+PYINC=$(python -c "import sysconfig; print(sysconfig.get_paths()['include'])")
+if ! command -v gcc >/dev/null || [ ! -f "$PYINC/Python.h" ]; then
+  apt-get update -qq
+  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gcc libc6-dev "python$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')-dev"
+fi
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 # FlashAttention 2: compiling flash-attn fails when no wheel matches torch/CUDA.

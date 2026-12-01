@@ -59,6 +59,8 @@ def main() -> None:
     ap.add_argument("--freeze-vision", action="store_true", help="train only the language side")
     ap.add_argument("--report-to", default="wandb")
     ap.add_argument("--run-name", default="sft")
+    ap.add_argument("--save-strategy", default="no",
+                    help="'no' saves only the final model; 'epoch' also writes optimizer state (tens of GB)")
     args = ap.parse_args()
 
     import torch
@@ -100,7 +102,8 @@ def main() -> None:
         logging_steps=5,
         eval_strategy="steps",
         eval_steps=100,
-        save_strategy="epoch",
+        save_strategy=args.save_strategy,
+        save_only_model=True,
         save_total_limit=1,
         report_to=args.report_to,
     )

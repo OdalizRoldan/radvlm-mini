@@ -70,7 +70,6 @@ def main() -> None:
         gradient_accumulation_steps=args.grad_accum,
         num_generations=args.num_generations,
         max_completion_length=16,
-        max_prompt_length=None,  # do not truncate image tokens
         temperature=1.0,
         beta=args.beta,
         bf16=True,
