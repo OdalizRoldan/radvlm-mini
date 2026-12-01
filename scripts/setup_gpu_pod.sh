@@ -7,8 +7,10 @@ cd "$(dirname "$0")/.."
 nvidia-smi
 python -m pip install --upgrade pip
 pip install -r requirements.txt
-# FlashAttention 2 compiles against the installed torch; can take a while.
-pip install flash-attn --no-build-isolation || echo "flash-attn failed: use --attn sdpa and note it in docs/bitacora.md"
+# FlashAttention 2: compiling flash-attn fails when no wheel matches torch/CUDA.
+# With `kernels`, transformers loads a prebuilt kernel from the Hub
+# (kernels-community/flash-attn2) when attn_implementation="flash_attention_2".
+pip install kernels tensorboard
 
 mkdir -p logs checkpoints results
 python -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available(), 'gpus', torch.cuda.device_count())"

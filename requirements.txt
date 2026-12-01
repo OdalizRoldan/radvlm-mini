@@ -1,4 +1,5 @@
-# flash-attn is installed separately on the GPU machine (scripts/setup_gpu_pod.sh)
+kernels  # prebuilt FlashAttention 2 from the Hub
+tensorboard
 torch>=2.4
 transformers>=4.57
 trl>=0.25
