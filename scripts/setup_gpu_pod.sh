@@ -10,7 +10,7 @@ pip install -r requirements.txt
 # FlashAttention 2: compiling flash-attn fails when no wheel matches torch/CUDA.
 # With `kernels`, transformers loads a prebuilt kernel from the Hub
 # (kernels-community/flash-attn2) when attn_implementation="flash_attention_2".
-pip install kernels tensorboard
+pip install "kernels>=0.18.2,<0.19" tensorboard
 
 mkdir -p logs checkpoints results
 python -c "import torch; print('torch', torch.__version__, 'cuda', torch.cuda.is_available(), 'gpus', torch.cuda.device_count())"

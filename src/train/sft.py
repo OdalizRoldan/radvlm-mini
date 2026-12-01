@@ -87,7 +87,7 @@ def main() -> None:
         num_train_epochs=args.epochs,
         learning_rate=args.lr,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.03,
+        warmup_steps=0.03,  # transformers 5: a float below 1 is a ratio of total steps
         weight_decay=0.0,
         per_device_train_batch_size=args.batch_size,
         per_device_eval_batch_size=args.batch_size,

@@ -1,4 +1,4 @@
-kernels  # prebuilt FlashAttention 2 from the Hub
+kernels>=0.18.2,<0.19  # prebuilt FlashAttention 2 from the Hub (transformers 5.24 needs 0.18)
 tensorboard
 torch>=2.4
 transformers>=4.57
