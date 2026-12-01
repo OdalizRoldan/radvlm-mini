@@ -64,7 +64,8 @@ python src/eval/evaluate.py --model checkpoints/sft --split test --tag sft
 | Model | VQA closed acc | VQA open recall | Report metrics | Notes |
 |---|---|---|---|---|
 | Base (Qwen2.5-VL-3B) | 72.9% | 36.8% (exact 24.1%) | ROUGE-L 0.119, finding F1 0.04, 0.84 false findings per report | 1x L40S, 10.3 VQA samples/s |
-| SFT | TBD | TBD | TBD | |
+| Blind (question only, no image) | 61.2% | exact 35.9% | n/a | lower bound: answers from train priors |
+| SFT (full, FSDP, 2 epochs) | 72.1% | 65.0% (exact 57.4%) | ROUGE-L 0.325 but **mode collapse**: one identical normal report for all 366 studies | 2x H100, FSDP full shard, FlashAttention 2, 30 min |
 | SFT + GRPO | TBD | TBD | TBD | |
 
 Training curves: W&B link TBD. Weights: Hugging Face link TBD.

@@ -98,3 +98,43 @@ Por fuente: VQA-RAD 48,8%, SLAKE 44,3%. Por modalidad: rayos X 46,8%, CT 43,9%, 
 **Dónde quedaron los archivos:** las predicciones completas y los CSV de revisión están en `/workspace/radvlm-mini/results/base/` del disco persistente de Higgsfield (no en git por tamaño). En el repo están las métricas y las tablas de fallas. Los datos preparados también quedan en `/workspace`, así el Día 3 no repite la descarga.
 
 **Siguiente:** Día 3, SFT completo con FSDP. Antes: resolver flash-attn y decidir el proveedor multi GPU.
+
+## Día 3, 2026-12-01: SFT completo con FSDP
+**Qué hice:** fine tuning completo (sin LoRA, 3,75 B parámetros entrenables, incluido el encoder de visión) de Qwen2.5-VL-3B en 2× H100 con FSDP full shard, activation checkpointing, bf16 mixto y FlashAttention 2. Datos: VQA-RAD + SLAKE + Open-i train (9461 ejemplos), 2 épocas, lr 1e-5 coseno, batch efectivo 32. Evalué el checkpoint en el mismo test que la línea base.
+
+**Números:**
+| | valor |
+|---|---|
+| Máquina | 2× H100 80 GB, 50 min, **200 créditos** (240/h) |
+| Entrenamiento | 592 pasos, 30 min, 2,9 s/paso, 10,6 ejemplos/s, 44 GB por GPU |
+| Pérdida | train 1,88 → 0,48; validación 0,72 → 0,39 (bajó en cada evaluación, sin sobreajuste visible) |
+| Checkpoint | 16 GB (FSDP guarda en fp32) |
+
+| VQA test | base | ciega (solo pregunta) | SFT |
+|---|---|---|---|
+| Global | 45,6% | 47,0% | **63,9%** |
+| Cerradas | 72,9% | 61,2% | 72,1% |
+| Abiertas (exacta) | 24,1% | 35,9% | **57,4%** |
+| SLAKE | 44,3% | 54,1% | **70,0%** |
+| VQA-RAD | 48,8% | 30,4% | 49,4% |
+
+La línea "ciega" responde con la respuesta más común en train para la misma pregunta, sin mirar la imagen: 1077 de las 1512 preguntas de test aparecen textuales en train. Es el piso que el modelo tiene que superar para afirmar que usa la imagen.
+
+**Qué muestran los resultados (lo honesto):**
+- **La ganancia en VQA es real pero desigual.** El SFT supera al modelo ciego por 17 puntos, así que usa la imagen. Pero casi toda la mejora viene de SLAKE (preguntas con plantilla, muchas repetidas de train) y de las abiertas (aprendió el formato de respuesta corta: 1,8 palabras de promedio, igual que la referencia). **En VQA-RAD casi no mejoró** (48,8% → 49,4%) y **en cerradas no mejoró** (72,9% → 72,1%).
+- **El sesgo de sí/no se dio vuelta:** la base decía "sí" de más; el SFT dice "no" de más (95 veces "no" cuando era "sí", 63 al revés). Los errores YN siguen en 158. Esto es justo lo que el GRPO del Día 4 debe atacar, con recompensa por acierto en cerradas.
+- **Informes: colapso de modo.** Los 366 informes generados son idénticos: "FINDINGS: The heart is normal in size. The mediastinum is unremarkable. The lungs are clear. IMPRESSION: No acute disease." El ROUGE-L subió de 0,119 a 0,325 y los hallazgos inventados bajaron a 0, pero **el modelo ignora la imagen**: aprendió el informe más probable del dataset (la mayoría de Open-i son normales). F1 de hallazgos 0; 118 informes con omisiones.
+- **Lección para la entrevista:** ROUGE premia el colapso. Un informe constante saca 0,325 y parece una mejora de casi 3 veces. Por eso hay que mirar métricas clínicas (hallazgos, omisiones) y la cantidad de predicciones distintas, no solo métricas de texto.
+
+**Por qué colapsó (hipótesis a probar):** el informe es la parte minoritaria (31% de los ejemplos) y muy desbalanceada hacia normal; con decodificación greedy, el texto más probable siempre es el normal. Opciones: sobremuestrear informes anormales, entrenar más épocas solo en informes, un lr más alto para el encoder de visión o decodificar con muestreo. Lo pruebo después de GRPO si queda presupuesto.
+
+**Qué falló y cómo lo resolví:**
+- **FlashAttention 2 sin compilar:** el paquete `kernels` descarga un kernel precompilado del Hub (`kernels-community/flash-attn2`). transformers 5.24 exige `kernels` 0.18.x; con la versión más nueva falla con un error poco claro. Lo fijé en `requirements.txt`.
+- **transformers 5 eliminó `warmup_ratio`:** ahora es `warmup_steps=0.03` (un decimal menor a 1 es una proporción). TRL 1.x también eliminó `max_prompt_length` de GRPO. Lo detecté validando las configuraciones en la máquina antes de entrenar.
+- **Triton necesita compilador de C y los headers de Python** para la pérdida de entrenamiento, y la imagen no los trae. Los agregué a `setup_gpu_pod.sh`.
+- **Guardar checkpoints intermedios en el disco de red** escribía el modelo dos veces más el estado del optimizador (decenas de GB). Ahora se guarda solo el modelo final (`--save-strategy no`, `save_only_model`).
+- Volví a matar mi propia terminal con `pkill -f`, porque el patrón aparecía en mi comando. Ahora filtro procesos por nombre de ejecutable con `ps` y `awk`.
+
+**Dónde quedó todo:** el checkpoint (`checkpoints/sft`), las predicciones y el log completo están en `/workspace/radvlm-mini` del disco persistente de Higgsfield. En el repo: métricas, curvas (`results/sft/curves.json`) y tablas de fallas.
+
+**Siguiente:** Día 4, GRPO desde el checkpoint SFT, con recompensa por acierto en preguntas cerradas.
