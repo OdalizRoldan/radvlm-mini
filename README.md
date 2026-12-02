@@ -72,4 +72,11 @@ Training curves: W&B link TBD. Weights: Hugging Face link TBD.
 
 ## Clinical failure modes
 
-See [docs/modos-de-falla.md](docs/modos-de-falla.md). An English summary will be added here on day 6.
+Full analysis in Spanish: [docs/modos-de-falla.md](docs/modos-de-falla.md). It combines automatic tags with a manual review of 66 VQA errors and 6 abnormal reports.
+
+- **Most of the SFT gain comes from questions seen in train.** 1,073 of 1,512 test questions appear word for word in train, with a different image. On those, accuracy went from 46% to 70%. On the 439 new questions it only went from 44% to 49%. In 14 of the 66 reviewed errors, the model gave the most frequent train answer for that question instead of reading the image.
+- **Laterality is the most serious error and was not fixed.** On questions whose answer contains left or right, accuracy is 10% for base, 28% for SFT and 29% for GRPO. Examples include pneumonia, pneumothorax and a line tip reported on the opposite side. SLAKE labels appear to mix the image side and the patient side.
+- **Fine tuning also broke things the base model did right.** The base was correct and SFT wrong on 105 questions, mostly modality, main organ and organ presence. Organ presence accuracy fell from 73% to 66% to 63%.
+- **GRPO barely changed the model.** It gave the same answer as SFT on 91% of questions, fixing 44 and breaking 37.
+- **Exact match is strict.** Some errors are right in substance, for example "right sided pleural effusion" against the reference "right side".
+- **Reports: the base model invents findings and the SFT model omits them.** The base writes a generic template that misses effusions, a fracture and cardiomegaly. The SFT model writes the same normal report for every study, so every abnormal study is missed, even though its ROUGE looks better.

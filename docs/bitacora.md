@@ -182,3 +182,18 @@ La línea "ciega" responde con la respuesta más común en train para la misma p
 **Dónde quedó todo:** `checkpoints/grpo` (16 GB), predicciones y log en `/workspace/radvlm-mini` del disco de Higgsfield. En el repo: `results/grpo/metrics_vqa_test.json`, `results/grpo/curves.json` y la tabla de fallas con las tres columnas.
 
 **Siguiente:** Día 5, revisión manual de modos de falla sobre las predicciones de base, SFT y GRPO.
+
+## Día 5, 2026-12-02: modos de falla
+**Qué hice:** corrí la taxonomía automática sobre base, SFT y GRPO, crucé las predicciones con train y revisé a mano 66 errores del GRPO en VQA (sorteados por categoría con semilla fija) y 6 informes anormales. Todo quedó en `docs/modos-de-falla.md`. Costo: 2,7 créditos de L40S para leer las predicciones del disco de Higgsfield.
+
+**Lo más importante:**
+- La ganancia del SFT viene casi toda de preguntas que ya estaban en train (46% → 70%); en preguntas nuevas solo 44% → 49%. En 14 de los 66 errores revisados, la respuesta es la más común de train para esa pregunta.
+- Lateralidad: 29% de acierto en respuestas con izquierda o derecha, con neumonías, neumotórax y catéteres del lado contrario. SLAKE parece mezclar el lado de la imagen y el del paciente.
+- El SFT rompió 105 preguntas que el base acertaba (modalidad, órgano principal, presencia de órganos).
+- GRPO dio la misma respuesta que el SFT en el 91% de las preguntas.
+
+**Qué falló y cómo lo resolví:** quise copiar las predicciones a la laptop en base64 por la terminal remota, pero eran 34 KB de texto que había que transcribir sin errores. Cambié de idea: hice las consultas en la máquina y leí solo los resultados.
+
+**Pendiente:** revisión con un médico (sobre todo lateralidad y la convención de lados de SLAKE).
+
+**Siguiente:** Día 6, publicar pesos y curvas.

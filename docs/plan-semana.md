@@ -33,10 +33,10 @@ SFT completo, post training (GRPO o DPO), FSDP o DeepSpeed, FlashAttention, mixe
 - [ ] Evaluar (`--tag grpo`) y llenar la tabla base vs SFT vs GRPO
 
 ## Día 5: Modos de falla clínicos
-- [ ] `python src/eval/failure_taxonomy.py` sobre las tres corridas
-- [ ] Revisar 50 a 100 errores a mano y clasificarlos
+- [x] `python src/eval/failure_taxonomy.py` sobre las tres corridas
+- [x] Revisar 50 a 100 errores a mano y clasificarlos
 - [ ] Si es posible, revisar 10 a 20 casos con un médico o radiólogo
-- [ ] Escribir `modos-de-falla.md`
+- [x] Escribir `modos-de-falla.md`
 
 ## Día 6: Publicar
 - [ ] README con resultados y lecciones
