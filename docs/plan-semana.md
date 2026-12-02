@@ -44,5 +44,5 @@ SFT completo, post training (GRPO o DPO), FSDP o DeepSpeed, FlashAttention, mixe
 - [ ] Post técnico corto (blog o LinkedIn)
 
 ## Día 7: Cierre
-- [ ] Actualizar CV y portafolio con los links
+- [x] Actualizar CV y portafolio con los links
 - [ ] Revisión final del repo
