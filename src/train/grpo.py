@@ -73,6 +73,18 @@ def main() -> None:
         args.model, dtype=getattr(torch, args.dtype), attn_implementation=args.attn
     )
 
+    if args.dtype == "bfloat16":
+        # TRL generates with the unwrapped model, which skips FSDP's root input cast:
+        # fp32 pixel_values then meet bf16 vision weights ("mat1 and mat2 must have the
+        # same dtype"). Autocast makes generation run in bf16 like the training forward.
+        generate = model.generate
+
+        def generate_bf16(*a, **k):
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                return generate(*a, **k)
+
+        model.generate = generate_bf16
+
     config = GRPOConfig(
         output_dir=str(args.output_dir),
         run_name=args.run_name,
