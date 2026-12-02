@@ -76,7 +76,7 @@ Overall VQA accuracy without the 52 test questions whose image also appears in t
 
 ![GRPO training: sampled accuracy, share of groups with no learning signal, entropy](docs/img/curves_grpo.svg)
 
-GRPO stalls for a visible reason. The SFT model was already confident, so most groups of 8 sampled answers got the same reward and gave no gradient. That share rose from 38% to 92% while entropy fell from 0.23 to 0.05. Data behind the plots: `results/*/curves.json`; redraw with `python scripts/plot_curves.py`.
+GRPO stalls for a visible reason. The SFT model was already confident, so most groups of 8 sampled answers got the same reward and gave no gradient. That share rose from 38% to 92% while entropy fell from 0.23 to 0.05. Data behind the plots: `results/*/curves.json`; redraw with `python scripts/plot_curves.py`. The same curves and every test metric are on [Weights & Biases](https://forge.coreweave.com/wandb/odaliz-rojas-roldan4417-ici/radvlm-mini), uploaded after the runs with `scripts/log_to_wandb.py`, since training logged to TensorBoard.
 
 Weights are not published yet: Open-i is CC BY-ND 4.0, and a model fine tuned on it may count as a derivative work.
 
