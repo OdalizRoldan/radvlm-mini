@@ -86,6 +86,9 @@ def main() -> None:
         temperature=1.0,
         beta=args.beta,
         bf16=args.dtype == "bfloat16",
+        # TRL turns this on by default; with FSDP, activation checkpointing comes from
+        # configs/accelerate_fsdp.yaml and both cannot be on at once.
+        gradient_checkpointing=False,
         logging_steps=5,
         save_strategy=args.save_strategy,
         save_only_model=True,
