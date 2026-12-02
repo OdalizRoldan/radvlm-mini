@@ -138,3 +138,12 @@ La línea "ciega" responde con la respuesta más común en train para la misma p
 **Dónde quedó todo:** el checkpoint (`checkpoints/sft`), las predicciones y el log completo están en `/workspace/radvlm-mini` del disco persistente de Higgsfield. En el repo: métricas, curvas (`results/sft/curves.json`) y tablas de fallas.
 
 **Siguiente:** Día 4, GRPO desde el checkpoint SFT, con recompensa por acierto en preguntas cerradas.
+
+## Día 4, 2026-12-02 (parte 1: prueba local de GRPO)
+**Qué hice:** antes de pagar GPU, corrí GRPO de punta a punta en la GTX 1650 con `SmolVLM-256M` (fp32, 4 pasos, 32 preguntas cerradas), con la misma versión de TRL que el servidor (1.19.0).
+
+**Números:** 46 s, 11 s/paso. Recompensa media 0,94 (acierto 0,75, formato 0,19). **`frac_reward_zero_std` = 0,75**.
+
+**Qué aprendí:** en el 75% de los grupos las 4 respuestas muestreadas tuvieron la misma recompensa, y esos grupos no aportan gradiente (la ventaja de GRPO es la recompensa menos el promedio del grupo). Con el SFT acertando el 72% de las cerradas, va a pasar lo mismo: muchas preguntas siempre bien o siempre mal. Cambios: 8 respuestas por pregunta en vez de 4, y preguntas mezcladas antes de recortar (antes un recorte tomaba solo VQA-RAD). En la corrida real hay que vigilar esa métrica; si sigue alta, filtrar las preguntas que el SFT siempre acierta.
+
+**Qué falló y cómo lo resolví:** `grpo.py` tenía bf16 fijo; agregué `--dtype float32` para la prueba local, `--max-steps` y guardado solo del modelo final.
