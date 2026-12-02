@@ -5,7 +5,7 @@ tags: [radiology, medical-vqa, vision-language, grpo, research-only]
 datasets: [flaviagiammarino/vqa-rad, BoKelvin/SLAKE, ykumards/open-i]
 ---
 
-<!-- Draft. Do not upload until the Open-i license question below is settled. -->
+<!-- Draft, not uploaded: the project publishes no weights because of the Open-i license (docs/decisiones.md, 2026-12-02). -->
 
 # RadVLM mini (Qwen2.5-VL-3B, SFT + GRPO)
 

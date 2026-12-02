@@ -27,3 +27,8 @@ Registro corto de cada decisión técnica y por qué. Formato: fecha, decisión,
 
 ## 2026-11-30: GRPO solo sobre preguntas cerradas
 - **Motivo:** las respuestas cerradas (sí/no, modalidad, órgano) permiten recompensas verificables sin un modelo juez.
+
+## 2026-12-02: Publicar sin pesos
+- **Decisión:** se publican código, métricas, curvas (W&B y README) y el análisis de fallas; los pesos no se suben a Hugging Face.
+- **Alternativas:** publicar los pesos con advertencia; reentrenar solo con VQA (sin Open-i) y publicar ese modelo, unos 150 a 200 créditos.
+- **Motivo:** Open-i es CC BY-ND 4.0 y no está claro si un modelo afinado con esos datos es material derivado. Además el modelo no aporta como herramienta (colapso de informes, 29% en lateralidad); el valor del proyecto está en el proceso y el análisis, que ya son públicos. La model card queda como borrador en `docs/model-card.md`.

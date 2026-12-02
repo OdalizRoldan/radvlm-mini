@@ -40,7 +40,7 @@ SFT completo, post training (GRPO o DPO), FSDP o DeepSpeed, FlashAttention, mixe
 
 ## Día 6: Publicar
 - [x] README con resultados y lecciones
-- [ ] Subir pesos a Hugging Face con model card "not for clinical use" (revisar licencia de Open-i)
+- [x] ~~Subir pesos a Hugging Face~~ Decidido: no se publican por la licencia de Open-i (ver decisiones.md); model card en borrador
 - [ ] Post técnico corto (blog o LinkedIn)
 
 ## Día 7: Cierre
