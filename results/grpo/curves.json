@@ -1,0 +1,18 @@
+{"note": "GRPO on 2x H100, 348 steps, 1 epoch over closed VQA train questions; every 5th logged point (logged every 5 steps). accuracy = mean accuracy reward of sampled answers; zero_std = frac_reward_zero_std (groups with no learning signal); full log on the GPU disk",
+ "train": [
+  {"epoch": 0.014, "accuracy": 0.7844, "zero_std": 0.375, "entropy": 0.2283},
+  {"epoch": 0.086, "accuracy": 0.675, "zero_std": 0.3, "entropy": 0.2328},
+  {"epoch": 0.158, "accuracy": 0.7438, "zero_std": 0.325, "entropy": 0.2203},
+  {"epoch": 0.23, "accuracy": 0.7312, "zero_std": 0.5, "entropy": 0.1564},
+  {"epoch": 0.302, "accuracy": 0.8281, "zero_std": 0.625, "entropy": 0.1462},
+  {"epoch": 0.374, "accuracy": 0.8625, "zero_std": 0.65, "entropy": 0.1048},
+  {"epoch": 0.445, "accuracy": 0.8844, "zero_std": 0.775, "entropy": 0.0581},
+  {"epoch": 0.517, "accuracy": 0.8562, "zero_std": 0.8, "entropy": 0.0725},
+  {"epoch": 0.589, "accuracy": 0.725, "zero_std": 0.7, "entropy": 0.0924},
+  {"epoch": 0.661, "accuracy": 0.8187, "zero_std": 0.875, "entropy": 0.0553},
+  {"epoch": 0.733, "accuracy": 0.75, "zero_std": 0.75, "entropy": 0.0769},
+  {"epoch": 0.805, "accuracy": 0.8469, "zero_std": 0.9, "entropy": 0.0205},
+  {"epoch": 0.876, "accuracy": 0.75, "zero_std": 0.825, "entropy": 0.0556},
+  {"epoch": 0.948, "accuracy": 0.7438, "zero_std": 0.8, "entropy": 0.0493},
+  {"epoch": 1.0, "accuracy": 0.7656, "zero_std": 0.9167, "entropy": 0.0478}
+ ]}

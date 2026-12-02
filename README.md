@@ -66,7 +66,7 @@ python src/eval/evaluate.py --model checkpoints/sft --split test --tag sft
 | Base (Qwen2.5-VL-3B) | 72.9% | 36.8% (exact 24.1%) | ROUGE-L 0.119, finding F1 0.04, 0.84 false findings per report | 1x L40S, 10.3 VQA samples/s |
 | Blind (question only, no image) | 61.2% | exact 35.9% | n/a | lower bound: answers from train priors |
 | SFT (full, FSDP, 2 epochs) | 72.1% | 65.0% (exact 57.4%) | ROUGE-L 0.325 but **mode collapse**: one identical normal report for all 366 studies | 2x H100, FSDP full shard, FlashAttention 2, 30 min |
-| SFT + GRPO | TBD | TBD | TBD | |
+| SFT + GRPO (closed questions, 1 epoch) | 72.0% | 66.0% (exact 58.3%) | not trained on reports | 2x H100, 29 min, 8 samples per question. Yes/no errors became balanced (83 vs 82, was 95 vs 63) but closed accuracy did not move; by the end 90% of sample groups had equal rewards (no gradient) |
 
 Training curves: W&B link TBD. Weights: Hugging Face link TBD.
 

@@ -147,3 +147,38 @@ La línea "ciega" responde con la respuesta más común en train para la misma p
 **Qué aprendí:** en el 75% de los grupos las 4 respuestas muestreadas tuvieron la misma recompensa, y esos grupos no aportan gradiente (la ventaja de GRPO es la recompensa menos el promedio del grupo). Con el SFT acertando el 72% de las cerradas, va a pasar lo mismo: muchas preguntas siempre bien o siempre mal. Cambios: 8 respuestas por pregunta en vez de 4, y preguntas mezcladas antes de recortar (antes un recorte tomaba solo VQA-RAD). En la corrida real hay que vigilar esa métrica; si sigue alta, filtrar las preguntas que el SFT siempre acierta.
 
 **Qué falló y cómo lo resolví:** `grpo.py` tenía bf16 fijo; agregué `--dtype float32` para la prueba local, `--max-steps` y guardado solo del modelo final.
+
+## Día 4, 2026-12-02 (parte 2: GRPO en 2× H100)
+**Qué hice:** GRPO desde el checkpoint SFT, solo con las preguntas cerradas de train (1 época, 348 pasos), 8 respuestas muestreadas por pregunta, recompensas de acierto, formato y contradicción, sin KL (beta 0). FSDP full shard en 2× H100, igual que el SFT. Evalué en una L40S con el mismo test de VQA.
+
+**Números:**
+| | valor |
+|---|---|
+| Máquina | 2× H100, 29 min de entrenamiento; la caja se apagó sola por inactividad: **224 créditos**. Evaluación en L40S: 7,6 créditos |
+| Velocidad | 4,7 s/paso |
+| `frac_reward_zero_std` | 0,38 al inicio → 0,92 al final |
+| Entropía | 0,23 → 0,05 |
+| Acierto en train (muestreado) | ruidoso entre 0,68 y 0,88, termina en 0,77 |
+
+| VQA test | base | SFT | SFT + GRPO |
+|---|---|---|---|
+| Global | 45,6% | 63,9% | **64,4%** |
+| Cerradas | 72,9% | 72,1% | 72,0% |
+| Abiertas (exacta) | 24,1% | 57,4% | 58,3% |
+| SLAKE | 44,3% | 70,0% | 70,4% |
+| VQA-RAD | 48,8% | 49,4% | 50,1% |
+| Errores sí/no ("no" cuando era "sí" / al revés) | | 95 / 63 | 83 / 82 |
+
+**Qué muestran los resultados (lo honesto):**
+- **GRPO no mejoró la exactitud en cerradas**, que era el objetivo (72,1% → 72,0%). La mejora global de medio punto está dentro del ruido.
+- **Sí corrigió el sesgo:** el SFT decía "no" de más; tras GRPO los errores sí/no quedaron balanceados (83 contra 82). Cambió el tipo de error, no la cantidad.
+- **La señal de aprendizaje se agotó:** la entropía cayó a la cuarta parte y al final el 92% de los grupos tenía las 8 respuestas iguales, así que casi no había gradiente. El modelo se volvió seguro de sus respuestas, correctas o no; las preguntas que falla las falla siempre igual, y GRPO no puede corregir lo que nunca muestrea bien.
+- **Lección para la entrevista:** GRPO solo mejora lo que el modelo ya acierta a veces. Con un modelo SFT muy seguro, hay que medir antes cuántas preguntas tienen respuestas mixtas y filtrar las que siempre acierta o siempre falla, subir la temperatura o agregar KL para frenar el colapso de entropía.
+
+**Qué falló y cómo lo resolví:**
+- **La caja no se apagaba mientras mi laptop estaba suspendida:** se apagó sola 14 min después de terminar, por inactividad; el modelo ya estaba guardado en el disco persistente.
+- **`apt-get update` falló en la máquina nueva** por un espejo de Ubuntu a medio sincronizar, y `set -e` cortó el setup. La evaluación no necesita compilador, así que instalé solo los paquetes de Python. `setup_gpu_pod.sh` ahora sigue con el índice en caché si el update falla.
+
+**Dónde quedó todo:** `checkpoints/grpo` (16 GB), predicciones y log en `/workspace/radvlm-mini` del disco de Higgsfield. En el repo: `results/grpo/metrics_vqa_test.json`, `results/grpo/curves.json` y la tabla de fallas con las tres columnas.
+
+**Siguiente:** Día 5, revisión manual de modos de falla sobre las predicciones de base, SFT y GRPO.

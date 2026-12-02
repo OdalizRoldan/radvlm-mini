@@ -9,7 +9,8 @@ nvidia-smi
 # it needs a C compiler and the Python headers.
 PYINC=$(python -c "import sysconfig; print(sysconfig.get_paths()['include'])")
 if ! command -v gcc >/dev/null || [ ! -f "$PYINC/Python.h" ]; then
-  apt-get update -qq
+  # A mirror mid sync can fail `apt-get update`; the cached index usually still installs.
+  apt-get update -qq || echo "apt-get update failed, trying with the cached index"
   DEBIAN_FRONTEND=noninteractive apt-get install -y -qq gcc libc6-dev "python$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')-dev"
 fi
 python -m pip install --upgrade pip

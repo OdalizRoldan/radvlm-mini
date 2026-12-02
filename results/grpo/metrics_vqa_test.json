@@ -1,0 +1,54 @@
+{
+  "all": {
+    "n": 1512,
+    "accuracy": 0.6435185185185185,
+    "open_recall": 0.6594233060292662
+  },
+  "all_without_leaked": {
+    "n": 1460,
+    "accuracy": 0.6349315068493151,
+    "open_recall": 0.6575333132769314
+  },
+  "modality=CT": {
+    "n": 472,
+    "accuracy": 0.6461864406779662,
+    "open_recall": 0.6801032301032301
+  },
+  "modality=MRI": {
+    "n": 228,
+    "accuracy": 0.706140350877193,
+    "open_recall": 0.7677419354838709
+  },
+  "modality=X-Ray": {
+    "n": 361,
+    "accuracy": 0.778393351800554,
+    "open_recall": 0.800314465408805
+  },
+  "source=slake": {
+    "n": 1061,
+    "accuracy": 0.704052780395853,
+    "open_recall": 0.7444658033184945
+  },
+  "source=vqa-rad": {
+    "n": 451,
+    "accuracy": 0.5011086474501109,
+    "open_recall": 0.3592232905982906
+  },
+  "type=closed": {
+    "n": 667,
+    "accuracy": 0.719640179910045,
+    "open_recall": 0.6557377049180327
+  },
+  "type=open": {
+    "n": 845,
+    "accuracy": 0.5834319526627219,
+    "open_recall": 0.6596893671745743
+  },
+  "_meta": {
+    "model": "checkpoints/grpo",
+    "split": "test",
+    "task": "vqa",
+    "seconds": 138.1,
+    "samples_per_second": 10.95
+  }
+}
