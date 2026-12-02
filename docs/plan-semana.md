@@ -39,7 +39,7 @@ SFT completo, post training (GRPO o DPO), FSDP o DeepSpeed, FlashAttention, mixe
 - [x] Escribir `modos-de-falla.md`
 
 ## Día 6: Publicar
-- [ ] README con resultados y lecciones
+- [x] README con resultados y lecciones
 - [ ] Subir pesos a Hugging Face con model card "not for clinical use" (revisar licencia de Open-i)
 - [ ] Post técnico corto (blog o LinkedIn)
 

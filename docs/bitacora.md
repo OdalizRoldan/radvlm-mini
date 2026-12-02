@@ -197,3 +197,12 @@ La línea "ciega" responde con la respuesta más común en train para la misma p
 **Pendiente:** revisión con un médico (sobre todo lateralidad y la convención de lados de SLAKE).
 
 **Siguiente:** Día 6, publicar pesos y curvas.
+
+## Día 6, 2026-12-02: publicar
+**Qué hice:** gráficos de las curvas de SFT y GRPO (SVG sin dependencias, con modo oscuro, `scripts/plot_curves.py`), sección de lecciones y curvas en el README, exactitud sin imágenes filtradas para los tres modelos, y un borrador de model card (`docs/model-card.md`).
+
+**Decisión pendiente: no subí los pesos.** Open-i es CC BY-ND 4.0 ("sin derivados") y no está claro si un modelo afinado con esos datos cuenta como obra derivada. Opciones: publicar sin pesos, entrenar una versión solo con VQA (sin Open-i) y publicar esa, o publicar igual con la advertencia. Tampoco hay W&B: las corridas usaron TensorBoard, y las curvas quedaron en el repo.
+
+**Costo total del proyecto en GPU:** unos 471 créditos (L40S 37, SFT 200, GRPO 224, evaluaciones y lectura 10).
+
+**Siguiente:** decidir lo de los pesos y publicar el post; Día 7, CV.

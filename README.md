@@ -68,7 +68,25 @@ python src/eval/evaluate.py --model checkpoints/sft --split test --tag sft
 | SFT (full, FSDP, 2 epochs) | 72.1% | 65.0% (exact 57.4%) | ROUGE-L 0.325 but **mode collapse**: one identical normal report for all 366 studies | 2x H100, FSDP full shard, FlashAttention 2, 30 min |
 | SFT + GRPO (closed questions, 1 epoch) | 72.0% | 66.0% (exact 58.3%) | not trained on reports | 2x H100, 29 min, 8 samples per question. Yes/no errors became balanced (83 vs 82, was 95 vs 63) but closed accuracy did not move; by the end 90% of sample groups had equal rewards (no gradient) |
 
-Training curves: W&B link TBD. Weights: Hugging Face link TBD.
+Overall VQA accuracy without the 52 test questions whose image also appears in train: base 44.3%, SFT 63.2%, SFT + GRPO 63.5%.
+
+### Training curves
+
+![SFT train and validation loss](docs/img/curves_sft.svg)
+
+![GRPO training: sampled accuracy, share of groups with no learning signal, entropy](docs/img/curves_grpo.svg)
+
+GRPO stalls for a visible reason. The SFT model was already confident, so most groups of 8 sampled answers got the same reward and gave no gradient. That share rose from 38% to 92% while entropy fell from 0.23 to 0.05. Data behind the plots: `results/*/curves.json`; redraw with `python scripts/plot_curves.py`.
+
+Weights are not published yet: Open-i is CC BY-ND 4.0, and a model fine tuned on it may count as a derivative work.
+
+## Lessons
+
+1. **Measure a blind baseline before claiming the model reads the image.** Answering each question with its most frequent train answer, without looking at the image, scores 47% overall, above the base model. The SFT gain on questions never seen in train is only 4 to 5 points.
+2. **Text overlap metrics reward collapse.** One identical normal report for all 366 studies nearly tripled ROUGE-L and found zero abnormalities. Check clinical finding metrics and count distinct outputs.
+3. **GRPO needs questions the model sometimes gets right.** Log `frac_reward_zero_std` from the first step. If it is high, filter the data or raise sampling diversity before spending GPU hours.
+4. **Fine tuning can break things the base model did well.** SFT turned 105 correct base answers wrong, mostly modality and organ presence. Averages hide this; a per question comparison shows it.
+5. **Library versions move fast.** transformers 5 and TRL 1.x removed `warmup_ratio` and `max_prompt_length`, and FlashAttention 2 came from prebuilt `kernels` instead of a source build. Validating configs on the target machine before a paid run saved a failed launch.
 
 ## Clinical failure modes
 
